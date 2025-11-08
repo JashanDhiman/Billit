@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum InvoiceStatus {
+  UNPAID
+  PARTIAL
+  PAID
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  OTHER
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  businessName String     @map("business_name")
+  ownerName    String     @map("owner_name")
+  phone        String?
+  address      String?
+  gstin        String?
+  upiId        String?    @map("upi_id")
+  customers    Customer[]
+  invoices     Invoice[]
+  products     Product[]
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  @@map("users")
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  name      String
+  phone     String?
+  email     String?
+  address   String?
+  totalDue  Decimal   @default(0) @map("total_due") @db.Decimal(12, 2)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoices  Invoice[]
+  deletedAt DateTime? @map("deleted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  @@index([userId])
+  @@index([userId, deletedAt])
+  @@map("customers")
+}
+
+model Product {
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id")
+  name         String
+  unit         String?
+  sellingPrice Decimal   @map("selling_price") @db.Decimal(10, 2)
+  costPrice    Decimal   @map("cost_price")    @db.Decimal(10, 2)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deletedAt    DateTime? @map("deleted_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  @@index([userId])
+  @@map("products")
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  userId        String        @map("user_id")
+  customerId    String        @map("customer_id")
+  invoiceNumber String        @unique @map("invoice_number")
+  status        InvoiceStatus @default(UNPAID)
+  subtotal      Decimal       @db.Decimal(12, 2)
+  gstPercent    Decimal       @default(0) @map("gst_percent") @db.Decimal(5, 2)
+  gstAmount     Decimal       @default(0) @map("gst_amount")  @db.Decimal(12, 2)
+  totalAmount   Decimal       @map("total_amount")  @db.Decimal(12, 2)
+  paidAmount    Decimal       @default(0) @map("paid_amount") @db.Decimal(12, 2)
+  dueAmount     Decimal       @map("due_amount")    @db.Decimal(12, 2)
+  totalCost     Decimal       @map("total_cost")    @db.Decimal(12, 2)
+  totalProfit   Decimal       @map("total_profit")  @db.Decimal(12, 2)
+  notes         String?
+  dueDate       DateTime?     @map("due_date")
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  items         InvoiceItem[]
+  payments      Payment[]
+  deletedAt     DateTime?     @map("deleted_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  @@index([userId])
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@index([userId, createdAt, status])
+  @@index([customerId])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id           String  @id @default(cuid())
+  invoiceId    String  @map("invoice_id")
+  name         String
+  quantity     Decimal @db.Decimal(10, 3)
+  unit         String?
+  sellingPrice Decimal @map("selling_price") @db.Decimal(10, 2)
+  costPrice    Decimal @map("cost_price")    @db.Decimal(10, 2)
+  lineTotal    Decimal @map("line_total")    @db.Decimal(12, 2)
+  lineProfit   Decimal @map("line_profit")   @db.Decimal(12, 2)
+  invoice      Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  invoiceId String        @map("invoice_id")
+  amount    Decimal       @db.Decimal(12, 2)
+  method    PaymentMethod @default(CASH)
+  note      String?
+  upiRef    String?       @map("upi_ref")
+  paidAt    DateTime      @default(now()) @map("paid_at")
+  invoice   Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  @@index([invoiceId])
+  @@map("payments")
+}
