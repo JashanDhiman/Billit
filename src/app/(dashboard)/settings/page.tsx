@@ -13,8 +13,10 @@ export default function SettingsPage() {
   const { mutate } = useSWRConfig();
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');
-  const [messageType, setMessageType] = useState<'success' | 'error'>('success');
-  
+  const [messageType, setMessageType] = useState<'success' | 'error'>(
+    'success'
+  );
+
   const [formData, setFormData] = useState({
     businessName: user?.businessName || '',
     ownerName: user?.ownerName || '',
@@ -25,9 +27,9 @@ export default function SettingsPage() {
   });
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
@@ -80,13 +82,15 @@ export default function SettingsPage() {
             <h2 className="text-lg font-semibold text-gray-900 mb-4">
               Business Information
             </h2>
-            
+
             {message && (
-              <div className={`mb-4 p-3 rounded-xl text-sm ${
-                messageType === 'success' 
-                  ? 'bg-green-50 text-green-700 border border-green-100' 
-                  : 'bg-red-50 text-red-700 border border-red-100'
-              }`}>
+              <div
+                className={`mb-4 p-3 rounded-xl text-sm ${
+                  messageType === 'success'
+                    ? 'bg-green-50 text-green-700 border border-green-100'
+                    : 'bg-red-50 text-red-700 border border-red-100'
+                }`}
+              >
                 {message}
               </div>
             )}
@@ -96,13 +100,17 @@ export default function SettingsPage() {
                 <Input
                   label="Business Name"
                   value={formData.businessName}
-                  onChange={(e) => handleInputChange('businessName', e.target.value)}
+                  onChange={(e) =>
+                    handleInputChange('businessName', e.target.value)
+                  }
                   required
                 />
                 <Input
                   label="Owner Name"
                   value={formData.ownerName}
-                  onChange={(e) => handleInputChange('ownerName', e.target.value)}
+                  onChange={(e) =>
+                    handleInputChange('ownerName', e.target.value)
+                  }
                   required
                 />
               </div>
@@ -137,7 +145,7 @@ export default function SettingsPage() {
                 <p className="text-sm text-gray-500 mb-4">
                   Configure your UPI ID to enable UPI payments on invoices
                 </p>
-                
+
                 <Input
                   label="UPI ID"
                   value={formData.upiId}
@@ -177,7 +185,7 @@ export default function SettingsPage() {
                   {new Date(user.createdAt).toLocaleDateString('en-IN', {
                     year: 'numeric',
                     month: 'short',
-                    day: 'numeric'
+                    day: 'numeric',
                   })}
                 </span>
               </div>
